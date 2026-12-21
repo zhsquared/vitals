@@ -1,0 +1,12 @@
+{
+  "title": "Vitals",
+  "state.ok": "All clear",
+  "state.warn": "Needs a look",
+  "state.fail": "Something failed",
+  "state.off": "Off",
+  "state.unknown": "Unknown",
+  "stale": "No fresh state: is vitals.service running?",
+  "updated": "Updated %1",
+  "hiddenRows": { "one": "%1 healthy background row hidden", "other": "%1 healthy background rows hidden" },
+  "tooltip": "Vitals: %1"
+}

@@ -41,3 +41,16 @@ systemctl --user enable --now "$PWD/systemd/vitals.service"
 ```
 
 It uses about 1% of one core and 20 MB.
+
+## The Omarchy bar light
+
+`plugin/zyaire.status` is an Omarchy shell plugin: a heart in the bar colored by the worst status
+(the bar's own color when all is clear, the theme's warning and urgent colors otherwise), and a card
+on click with every shown row, its value, a line of its recent history and its detail. It reads the
+collector's state file and runs nothing itself.
+
+```
+ln -s "$PWD/plugin/zyaire.status" ~/.config/omarchy/plugins/zyaire.status
+omarchy plugin enable zyaire.status
+omarchy bar put zyaire.status --section right
+```
