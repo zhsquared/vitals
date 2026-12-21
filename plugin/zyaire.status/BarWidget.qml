@@ -75,11 +75,24 @@ BarWidget {
 
   // The collector replaces the file by rename, which a watch on the old file can miss; this also ages the state.
   Timer {
-    interval: 5000
+    interval: root.popupOpen ? 1000 : 5000
     running: true
     repeat: true
-    onTriggered: { root.now = Date.now() / 1000; stateFile.reload() }
+    onTriggered: {
+      root.now = Date.now() / 1000
+      stateFile.reload()
+      if (root.popupOpen) watching.setText(String(Math.round(root.now)))
+    }
   }
+
+  // Its fresh timestamp tells the collector the card is open, so fast checks run every 2 s instead of 15.
+  FileView {
+    id: watching
+    path: root.statePath.replace(/state\.json$/, "watching")
+    printErrors: false
+  }
+
+  onPopupOpenChanged: if (popupOpen) watching.setText(String(Math.round(Date.now() / 1000)))
 
   WidgetButton {
     id: button

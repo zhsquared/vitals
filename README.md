@@ -10,7 +10,7 @@ shell panel, and any agent that reads `vitals --json`.
 vitals            # the rows that matter now: bar and panel rows, plus anything failing
 vitals --all      # every row, healthy background ones included
 vitals --json     # every row as JSON
-vitals watch      # the same view, redrawn every 2 s
+vitals watch      # the same view, redrawn every second
 vitals --now      # run the checks here instead of reading the collector's state
 ```
 
@@ -41,6 +41,10 @@ systemctl --user enable --now "$PWD/systemd/vitals.service"
 ```
 
 It uses about 1% of one core and 20 MB.
+
+While the card is open or `vitals watch` runs, each touches `$XDG_RUNTIME_DIR/vitals/watching`, and
+checks with `every_open` (battery, disks, memory, temperature: 2 s) run at that pace; 10 s after the
+last touch they return to `every`.
 
 ## The Omarchy bar light
 
