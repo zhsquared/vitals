@@ -26,6 +26,9 @@ BarWidget {
   readonly property var shownRows: rows.filter(function(r) { return r.level !== "hidden" || r.state === "fail" || r.state === "warn" })
   readonly property int hiddenCount: rows.length - shownRows.length
 
+  // The shape `omarchy-shell shell toggle zyaire.status` looks for: open, close and opened on the widget's root.
+  readonly property bool opened: popupOpen
+  function open() { popupOpen = true }
   function close() { popupOpen = false }
 
   function colorFor(s) {
