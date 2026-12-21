@@ -1,0 +1,217 @@
+# The laptop's checks: the Status Inventory as data. Each [[check]] is one row, or one row per
+# thing found for kinds that collect (containers, syncthing-folders, repos).
+#   level: "bar" (always shown), "panel" (shown in the panel and the terminal), "hidden" (shown only when failing)
+#   omarchy_bar: Omarchy's own bar already shows it, so the panel's bar light skips it
+#   quiet_ok: a collection's healthy rows are hidden; only the ones needing attention show
+
+[[check]]
+id = "power"
+group = "Power"
+label = "Charger and battery"
+level = "bar"
+kind = "power"
+omarchy_bar = true
+
+[[check]]
+id = "stay-awake"
+group = "Power"
+label = "Stay awake"
+level = "panel"
+kind = "stay-awake"
+
+[[check]]
+id = "power-profile"
+group = "Power"
+label = "Power profile"
+level = "panel"
+kind = "command"
+cmd = ["powerprofilesctl", "get"]
+
+[[check]]
+id = "disk-root"
+group = "Machine"
+label = "Laptop drive"
+level = "panel"
+kind = "disk"
+path = "/"
+warn = 85
+fail = 95
+
+[[check]]
+id = "disk-data"
+group = "Machine"
+label = "Data drive"
+level = "panel"
+kind = "disk"
+path = "/mnt/data"
+mounted = true
+warn = 85
+fail = 95
+bar_when = "fail"
+
+[[check]]
+id = "memory"
+group = "Machine"
+label = "Memory"
+level = "panel"
+kind = "memory"
+warn = 85
+fail = 95
+
+[[check]]
+id = "temperature"
+group = "Machine"
+label = "Temperature"
+level = "panel"
+kind = "temperature"
+warn = 80
+fail = 95
+
+[[check]]
+id = "updates"
+group = "Machine"
+label = "Pending updates"
+level = "panel"
+kind = "updates"
+warn = 100
+
+[[check]]
+id = "network"
+group = "Network"
+label = "Wi-Fi and internet"
+level = "bar"
+kind = "network"
+omarchy_bar = true
+
+[[check]]
+id = "tunnel"
+group = "Network"
+label = "Tunnel home"
+level = "panel"
+kind = "nm-connection"
+connection = "home"
+
+[[check]]
+id = "beelink"
+group = "Network"
+label = "Beelink reachable"
+level = "bar"
+kind = "ssh"
+host = "oakley"
+
+[[check]]
+id = "home-address"
+group = "Network"
+label = "Home address followed"
+level = "hidden"
+kind = "systemd"
+unit = "home-address.path"
+
+[[check]]
+id = "syncthing"
+group = "Sync"
+label = "Syncthing"
+level = "hidden"
+kind = "systemd"
+unit = "syncthing.service"
+
+[[check]]
+id = "syncthing-devices"
+group = "Sync"
+label = "Devices"
+level = "panel"
+kind = "syncthing-devices"
+
+[[check]]
+id = "syncthing-folders"
+group = "Sync"
+label = "Folders"
+level = "bar"
+kind = "syncthing-folders"
+quiet_ok = true
+
+[[check]]
+id = "jupyter"
+group = "Services"
+label = "JupyterLab"
+level = "hidden"
+kind = "systemd"
+unit = "jupyter-lab.service"
+
+[[check]]
+id = "herdr-server"
+group = "Services"
+label = "Herdr server"
+level = "hidden"
+kind = "systemd"
+unit = "herdr-server.service"
+expect = "inactive"
+
+[[check]]
+id = "containers"
+group = "Containers"
+label = "Containers"
+level = "panel"
+kind = "containers"
+engines = ["docker", "podman"]
+
+[[check]]
+id = "repos"
+group = "Code"
+label = "Repos"
+level = "panel"
+kind = "repos"
+root = "/mnt/data/Consciousness"
+skip = ["009.Repository/Records", "009.Repository/Passwords"]
+quiet_ok = true
+
+[[check]]
+id = "github"
+group = "Code"
+label = "GitHub login"
+level = "hidden"
+kind = "command"
+cmd = ["gh", "auth", "status"]
+quiet = true
+
+[[check]]
+id = "forgejo"
+group = "Code"
+label = "Forgejo login"
+level = "hidden"
+kind = "command"
+cmd = ["ssh", "-o", "BatchMode=yes", "-o", "ConnectTimeout=3", "forgejo"]
+expect = "successfully authenticated"
+quiet = true
+
+[[check]]
+id = "agents"
+group = "Agents"
+label = "Herdr app"
+level = "panel"
+kind = "command"
+cmd = ["herdr-app", "ls"]
+off_when = "no Herdr window"
+
+[[check]]
+id = "backup-ssd"
+group = "Backups"
+label = "Backup SSD's last copy"
+level = "panel"
+kind = "pending"
+detail = "needs a date file written by each copy"
+
+[[check]]
+id = "phone"
+group = "Phone"
+label = "Fold 8 over adb"
+level = "panel"
+kind = "adb"
+
+[[check]]
+id = "beelink-vitals"
+group = "Remote"
+label = "Beelink's disks, Syncthing, Forgejo"
+level = "panel"
+kind = "pending"
+detail = "needs vitals on the Beelink"
