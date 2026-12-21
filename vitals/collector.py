@@ -14,12 +14,32 @@ from .core import overall, run_check
 
 DEFAULT_EVERY = 15
 HISTORY = 60
-TICK = 2
+TICK = 1
+# A view that is open touches the watching file this often; the collector speeds up while it is this fresh.
+WATCHING_FRESH = 10
 
 
 def state_path():
     runtime = os.environ.get("XDG_RUNTIME_DIR") or f"/tmp/vitals-{os.getuid()}"
     return Path(runtime) / "vitals" / "state.json"
+
+
+def watching_path():
+    return state_path().parent / "watching"
+
+
+def mark_watching():
+    """Tells the collector a view is open, so checks with every_open run at that pace."""
+    path = watching_path()
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.touch()
+
+
+def someone_watching():
+    try:
+        return time.time() - watching_path().stat().st_mtime <= WATCHING_FRESH
+    except OSError:
+        return False
 
 
 def read_state(max_age):
@@ -44,7 +64,7 @@ class Collector:
     def __init__(self, checks):
         self.checks = checks
         self.rows = {}  # check id -> its latest rows
-        self.due = {c["id"]: 0.0 for c in checks}
+        self.started = {c["id"]: 0.0 for c in checks}
         self.running = {}  # check id -> future
         self.history = {}  # row id -> the last HISTORY numeric values
 
@@ -58,10 +78,15 @@ class Collector:
     def tick(self, pool):
         """Starts every due check that isn't already running, takes in finished ones; True when rows changed."""
         now = time.time()
+        watched = someone_watching()
         for c in self.checks:
-            if c["id"] not in self.running and now >= self.due[c["id"]]:
+            # From the last start, so opening a view brings a slow check forward at once.
+            every = c.get("every", DEFAULT_EVERY)
+            if watched:
+                every = min(every, c.get("every_open", every))
+            if c["id"] not in self.running and now >= self.started[c["id"]] + every:
                 self.running[c["id"]] = pool.submit(run_check, c)
-                self.due[c["id"]] = now + c.get("every", DEFAULT_EVERY)
+                self.started[c["id"]] = now
         changed = False
         for check_id, future in list(self.running.items()):
             if future.done():

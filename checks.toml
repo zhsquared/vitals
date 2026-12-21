@@ -4,6 +4,7 @@
 #   omarchy_bar: Omarchy's own bar already shows it, so the panel's bar light skips it
 #   quiet_ok: a collection's healthy rows are hidden; only the ones needing attention show
 #   every: seconds between runs under the collector (default 15); slow or network checks run less often
+#   every_open: seconds between runs while the panel or vitals watch is open
 
 [[check]]
 id = "power"
@@ -12,6 +13,7 @@ label = "Charger and battery"
 level = "bar"
 kind = "power"
 omarchy_bar = true
+every_open = 2
 
 [[check]]
 id = "stay-awake"
@@ -37,6 +39,7 @@ kind = "disk"
 path = "/"
 warn = 85
 fail = 95
+every_open = 2
 
 [[check]]
 id = "disk-data"
@@ -49,6 +52,7 @@ mounted = true
 warn = 85
 fail = 95
 bar_when = "fail"
+every_open = 2
 
 [[check]]
 id = "memory"
@@ -58,6 +62,7 @@ level = "panel"
 kind = "memory"
 warn = 85
 fail = 95
+every_open = 2
 
 [[check]]
 id = "temperature"
@@ -67,6 +72,7 @@ level = "panel"
 kind = "temperature"
 warn = 80
 fail = 95
+every_open = 2
 
 [[check]]
 id = "updates"

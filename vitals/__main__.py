@@ -3,7 +3,7 @@
   vitals            the bar and panel rows, plus anything failing
   vitals --all      every row, hidden ones included
   vitals --json     every row as JSON, for the panel and for agents
-  vitals watch      the same view, redrawn every 2 s
+  vitals watch      the same view, redrawn every second; fast checks speed up while it runs
   vitals collect    the collector: keeps the state file the panel reads (the user service runs it)
   vitals --now      run the checks here instead of reading the collector's state
   vitals --checks   a different check list
@@ -15,7 +15,7 @@ import os
 import sys
 import time
 
-from .collector import collect, read_state
+from .collector import collect, mark_watching, read_state
 from .core import load_checks, overall, run_all, visible
 
 LIGHT = {"ok": "32", "warn": "33", "fail": "31", "off": "90", "unknown": "35"}
@@ -63,12 +63,13 @@ def current_rows(args):
 def watch(args, color):
     try:
         while True:
+            mark_watching()
             rows = current_rows(args)
             # Home and clear-to-end, so the screen redraws in place without flicker.
             sys.stdout.write("\033[H\033[J")
             print_rows(rows, args.all, color)
             sys.stdout.flush()
-            time.sleep(2)
+            time.sleep(1)
     except KeyboardInterrupt:
         print()
 
