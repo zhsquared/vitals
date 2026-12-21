@@ -3,6 +3,7 @@
 #   level: "bar" (always shown), "panel" (shown in the panel and the terminal), "hidden" (shown only when failing)
 #   omarchy_bar: Omarchy's own bar already shows it, so the panel's bar light skips it
 #   quiet_ok: a collection's healthy rows are hidden; only the ones needing attention show
+#   every: seconds between runs under the collector (default 15); slow or network checks run less often
 
 [[check]]
 id = "power"
@@ -74,6 +75,7 @@ label = "Pending updates"
 level = "panel"
 kind = "updates"
 warn = 100
+every = 3600
 
 [[check]]
 id = "network"
@@ -98,6 +100,7 @@ label = "Beelink reachable"
 level = "bar"
 kind = "ssh"
 host = "oakley"
+every = 60
 
 [[check]]
 id = "home-address"
@@ -164,6 +167,7 @@ kind = "repos"
 root = "/mnt/data/Consciousness"
 skip = ["009.Repository/Records", "009.Repository/Passwords"]
 quiet_ok = true
+every = 300
 
 [[check]]
 id = "github"
@@ -173,6 +177,7 @@ level = "hidden"
 kind = "command"
 cmd = ["gh", "auth", "status"]
 quiet = true
+every = 600
 
 [[check]]
 id = "forgejo"
@@ -183,6 +188,7 @@ kind = "command"
 cmd = ["ssh", "-o", "BatchMode=yes", "-o", "ConnectTimeout=3", "forgejo"]
 expect = "successfully authenticated"
 quiet = true
+every = 600
 
 [[check]]
 id = "agents"
