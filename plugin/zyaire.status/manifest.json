@@ -1,0 +1,17 @@
+{
+  "schemaVersion": 1,
+  "id": "zyaire.status",
+  "name": "Vitals",
+  "version": "0.1.0",
+  "author": "zyaire",
+  "description": "One light for every status vitals checks, and a card with every row",
+  "kinds": ["bar-widget"],
+  "entryPoints": { "barWidget": "BarWidget.qml" },
+  "barWidget": {
+    "displayName": "Vitals",
+    "description": "The worst status among vitals' checks; click for every row",
+    "category": "System",
+    "allowMultiple": false,
+    "defaultSection": "right"
+  }
+}

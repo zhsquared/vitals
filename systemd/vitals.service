@@ -1,0 +1,11 @@
+[Unit]
+Description=vitals collector: runs the checks and keeps the state file every view reads
+Documentation=https://github.com/zhsquared/vitals
+
+[Service]
+ExecStart=%h/.local/bin/vitals collect
+Restart=on-failure
+RestartSec=10
+
+[Install]
+WantedBy=default.target

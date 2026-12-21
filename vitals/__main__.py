@@ -3,6 +3,9 @@
   vitals            the bar and panel rows, plus anything failing
   vitals --all      every row, hidden ones included
   vitals --json     every row as JSON, for the panel and for agents
+  vitals watch      the same view, redrawn every second; fast checks speed up while it runs
+  vitals collect    the collector: keeps the state file the panel reads (the user service runs it)
+  vitals --now      run the checks here instead of reading the collector's state
   vitals --checks   a different check list
 """
 
@@ -12,6 +15,7 @@ import os
 import sys
 import time
 
+from .collector import collect, mark_watching, read_state
 from .core import load_checks, overall, run_all, visible
 
 LIGHT = {"ok": "32", "warn": "33", "fail": "31", "off": "90", "unknown": "35"}
@@ -50,19 +54,48 @@ def print_rows(rows, show_all, color):
         print(paint(f"\n{hidden} healthy background rows hidden; vitals --all shows them", "90", color))
 
 
+def current_rows(args):
+    """The collector's rows while it is running, else the checks run here and now."""
+    state = None if args.now or args.checks else read_state(max_age=60)
+    return state["rows"] if state else run_all(load_checks(args.checks))
+
+
+def watch(args, color):
+    try:
+        while True:
+            mark_watching()
+            rows = current_rows(args)
+            # Home and clear-to-end, so the screen redraws in place without flicker.
+            sys.stdout.write("\033[H\033[J")
+            print_rows(rows, args.all, color)
+            sys.stdout.flush()
+            time.sleep(1)
+    except KeyboardInterrupt:
+        print()
+
+
 def main(argv=None):
     p = argparse.ArgumentParser(prog="vitals", description="Every status from one list of checks.")
+    p.add_argument("command", nargs="?", choices=["show", "watch", "collect"], default="show")
     p.add_argument("--all", action="store_true", help="show hidden rows too")
     p.add_argument("--json", action="store_true", help="print every row as JSON")
+    p.add_argument("--now", action="store_true", help="run the checks here instead of reading the collector's state")
+    p.add_argument("--once", action="store_true", help="with collect: run every check once, write, and exit")
     p.add_argument("--checks", help="the check list to use (default: ~/.config/vitals/checks.toml, else the repo's)")
     args = p.parse_args(argv)
 
-    rows = run_all(load_checks(args.checks))
+    if args.command == "collect":
+        collect(load_checks(args.checks), once=args.once)
+        return
+    color = sys.stdout.isatty() and not os.environ.get("NO_COLOR")
+    if args.command == "watch":
+        watch(args, color)
+        return
+    rows = current_rows(args)
     if args.json:
         json.dump({"overall": overall(rows), "rows": rows}, sys.stdout, indent=1, ensure_ascii=False)
         print()
         return
-    color = sys.stdout.isatty() and not os.environ.get("NO_COLOR")
     print_rows(rows, args.all, color)
 
 
