@@ -10,6 +10,8 @@ shell panel, and any agent that reads `vitals --json`.
 vitals            # the rows that matter now: bar and panel rows, plus anything failing
 vitals --all      # every row, healthy background ones included
 vitals --json     # every row as JSON
+vitals watch      # the same view, redrawn every 2 s
+vitals --now      # run the checks here instead of reading the collector's state
 ```
 
 Link it onto your PATH: `ln -s "$PWD/bin/vitals" ~/.local/bin/vitals`. Python 3.11 or newer, standard library only.
@@ -26,3 +28,16 @@ Link it onto your PATH: `ln -s "$PWD/bin/vitals" ~/.local/bin/vitals`. Python 3.
 Kinds that collect (`containers`, `syncthing-folders`, `syncthing-devices`, `repos`) give one row per
 thing they find, so a new container shows up without editing the list. `quiet_ok = true` hides a
 collection's healthy rows. The kinds are in `vitals/kinds.py`.
+
+## The collector
+
+`vitals collect` runs each check when its `every` (seconds, default 15) comes due and writes every row,
+with its last 60 values for graphs, to `$XDG_RUNTIME_DIR/vitals/state.json`. While that file is under a
+minute old, `vitals` and `vitals watch` read it instead of running the checks (0.2 s instead of 1 s),
+and the Omarchy panel reads it directly. As a systemd user service:
+
+```
+systemctl --user enable --now "$PWD/systemd/vitals.service"
+```
+
+It uses about 1% of one core and 20 MB.
