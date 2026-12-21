@@ -162,7 +162,7 @@ group = "Containers"
 label = "Containers"
 level = "panel"
 kind = "containers"
-engines = ["docker", "podman"]
+engines = ["podman"]
 
 [[check]]
 id = "repos"
