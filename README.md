@@ -58,3 +58,12 @@ ln -s "$PWD/plugin/zyaire.status" ~/.config/omarchy/plugins/zyaire.status
 omarchy plugin enable zyaire.status
 omarchy bar put zyaire.status --section right
 ```
+
+`omarchy-shell shell toggle zyaire.status` opens and closes the card; bind it in
+`~/.config/hypr/bindings.lua`:
+
+```lua
+o.bind("SUPER + CTRL + ALT + V", "Vitals", { panel = "zyaire.status" })
+```
+
+The shell does not pick up edits to this plugin by hot reload; `omarchy restart shell` loads them.
